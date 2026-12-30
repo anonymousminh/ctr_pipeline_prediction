@@ -23,12 +23,22 @@ the ordering between impressions and outcomes that this design relies on.
 
 | Type | Fields |
 |---|---|
-| `IMPRESSION` | `id`, `hour_idx`, `site_category`, other context fields |
-| `OUTCOME` | `id`, `hour_idx`, `site_category`, `click` |
+| `IMPRESSION` | `id`, `hour_idx`, `publisher_key`, context fields |
+| `OUTCOME` | `id`, `hour_idx`, `publisher_key`, `click` |
 
 - `id` is a string everywhere. Avazu IDs are too large to trust to a float or a
   signed 64-bit integer.
 - `IMPRESSION` never contains `click`.
+
+## Publisher key
+
+```text
+publisher_key = "app:" + app_id    if site_id == "85f751fd"   (in-app impression)
+                "site:" + site_id  otherwise                  (web impression)
+```
+
+`85f751fd` is the filler `site_id` on in-app rows. Their site fields all match, so
+a site-based key would put 36% of the data in one group.
 
 ## Replay order
 
@@ -43,7 +53,7 @@ with empty Flink state and a new output topic or run ID.
 
 ## State and transitions
 
-State is kept per `site_category`: a map of `hour_idx -> (impressions, clicks)`.
+State is kept per `publisher_key`: a map of `hour_idx -> (impressions, clicks)`.
 
 | On | Do |
 |---|---|
@@ -63,12 +73,12 @@ marker is needed. More partitions would need watermarks or markers.
 
 ## Features
 
-Entity: `site_category`. `n` and `c` are the impressions and clicks in the window.
+Entity: `publisher_key`. `n` and `c` are the impressions and clicks in the window.
 
 | Feature | Definition | Empty window |
 |---|---|---|
-| `sitecat_imps_24h_v1` | `n` | `0` |
-| `sitecat_ctr_24h_v1` | `(c + alpha * p0) / (n + alpha)` | `p0` |
+| `pub_imps_24h_v1` | `n` | `0` |
+| `pub_ctr_24h_v1` | `(c + alpha * p0) / (n + alpha)` | `p0` |
 
 - `alpha = 100` to start. Tune on validation only, if at all.
 - `p0` is the overall click rate of day 1 (2014-10-21), then frozen. It is
@@ -97,7 +107,7 @@ would in serving. They are never used to fit model weights or choose `p0`.
 
 | Case | Policy |
 |---|---|
-| Missing or empty `site_category` | Use the literal key `__missing__` |
+| Missing or empty `site_id`, or `app_id` on an in-app row | Use the literal key `__missing__` |
 | Unparseable `hour`, missing `id`, or `click` not 0/1 | Reject and count |
 | Duplicate `id` with the same type | Keep the first, drop and count the rest |
 | `OUTCOME` for hour `H` after the key has seen an impression later than `H` | Reject and count as late |

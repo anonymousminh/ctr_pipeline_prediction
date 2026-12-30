@@ -90,7 +90,7 @@ Rows with `site_id` = `85f751fd` are in-app impressions, so their site fields ar
 
 Context: `hour`, `banner_pos`, `site_category`, `app_category`, `device_type`, `device_conn_type`.
 
-Engineered entity: `site_category` (prior-24h counts and smoothed CTR).
+Engineered entity: `publisher_key`, see [time_policy.md](time_policy.md) (prior-24h counts and smoothed CTR).
 
 ## Dev slice
 
