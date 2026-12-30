@@ -1,0 +1,71 @@
+# Avazu CTR feature pipeline
+
+Offline replay of a streaming-style workflow on the [Kaggle Avazu CTR](https://www.kaggle.com/competitions/avazu-ctr-prediction) training data (10 labeled days, ~40.4M rows). The goal is to engineer time-aware features with a strict point-in-time policy, keep batch and stream definitions aligned, and measure whether they help a modest click model on a chronological holdout.
+
+This is a ML project that used the Kaggle Avazu CTR dataset.
+
+## What exists today
+
+- Data profile, day-partitioned Parquet, and a small dev slice ([`docs/data_profile.md`](docs/data_profile.md))
+- Feature and replay spec: completed-hour windows, Kafka message shapes, `publisher_key` ([`docs/time_policy.md`](docs/time_policy.md))
+- Preparation script: [`scripts/profile_and_prepare.py`](scripts/profile_and_prepare.py)
+
+## Architecture (target)
+
+```text
+Avazu train  →  Python replay  →  Kafka (impressions, then outcomes per hour)
+                                      ↓
+                                 Flink features  ──┐
+                                      ↓           │ parity
+Avazu train  →  Spark features  ─────────────────┘
+                      ↓
+              PyTorch train / chronological eval
+```
+
+Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hours `H-24` … `H-1`. Within-hour order is undefined.
+
+## Setup
+
+**Requirements:** Python 3.11, [uv](https://github.com/astral-sh/uv), ~2 GB disk for `train.gz` plus space for processed Parquet locally.
+
+1. Clone the repo and create the environment:
+
+   ```bash
+   uv venv --python 3.11 .venv
+   source .venv/bin/activate
+   uv pip install -e ".[dev]"
+   ```
+
+2. **Kaggle credentials** (not in the repo): put an API token in `~/.kaggle/access_token` or legacy `~/.kaggle/kaggle.json`. Accept the competition rules on Kaggle.
+
+3. Download labeled training data:
+
+   ```bash
+   python -m kaggle competitions download -c avazu-ctr-prediction -f train.gz -p data/raw
+   ```
+
+4. Profile, convert to Parquet, and build the dev slice:
+
+   ```bash
+   python scripts/profile_and_prepare.py
+   ```
+
+   Outputs (gitignored): `data/processed/parquet/`, `data/processed/dev_slice.parquet`.
+
+## Key design choices
+
+| Topic | Choice |
+|-------|--------|
+| Split | Warmup day 10/21; train 10/22–27; val 10/28; test 10/29–30 (see time policy) |
+| Feature entity | `publisher_key`: `app:{app_id}` if `site_id` is in-app placeholder `85f751fd`, else `site:{site_id}` |
+| Engineered features | `pub_imps_24h_v1`, `pub_ctr_24h_v1` (smoothed CTR, `α=100`, global `p0` from warmup day) |
+
+## Limitations
+
+- Subsampled CTR in Avazu; reported rates are not real-world ad CTR.
+- Simulated outcome release (all impressions for an hour, then outcomes).
+- Metric lifts on this split are evidence for the experiment only, not business proof.
+
+## License / data
+
+Competition data is subject to [Kaggle Avazu rules](https://www.kaggle.com/competitions/avazu-ctr-prediction/rules). Do not commit raw or processed data to git.
