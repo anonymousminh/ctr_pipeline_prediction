@@ -9,6 +9,9 @@ This is a ML project that used the Kaggle Avazu CTR dataset.
 - Data profile, day-partitioned Parquet, and a small dev slice ([`docs/data_profile.md`](docs/data_profile.md))
 - Feature and replay spec: completed-hour windows, Kafka message shapes, `publisher_key` ([`docs/time_policy.md`](docs/time_policy.md))
 - Preparation script: [`scripts/profile_and_prepare.py`](scripts/profile_and_prepare.py)
+- Reference streaming feature engine and tests: [`ctr_pipeline/`](ctr_pipeline/) (`pytest -q`)
+
+Planned next: Spark on the dev slice, Kafka replay, Flink, PyTorch comparison ([`docs/milestones.md`](docs/milestones.md)).
 
 ## Architecture (target)
 
@@ -51,6 +54,13 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
    ```
 
    Outputs (gitignored): `data/processed/parquet/`, `data/processed/dev_slice.parquet`.
+
+5. Run tests from the **project venv** (not Conda base or system Python):
+
+   ```bash
+   source .venv/bin/activate
+   pytest -q
+   ```
 
 ## Key design choices
 
