@@ -1,0 +1,61 @@
+{
+  "description": "Missing keys share __missing__; in-app rows key on app_id; surrounding space is ignored.",
+  "config": {
+    "alpha": 10,
+    "p0": 0.2
+  },
+  "rows": [
+    {"id": "m1", "hour": "14102100", "click": "1", "site_id": "", "app_id": "a1"},
+    {"id": "m2", "hour": "14102100", "click": "0", "site_id": "85f751fd", "app_id": ""},
+    {"id": "a1", "hour": "14102100", "click": "1", "site_id": "85f751fd", "app_id": "appx"},
+    {"id": "w1", "hour": "14102100", "click": "0", "site_id": "appx", "app_id": "a1"},
+    {"id": "t1", "hour": "14102100", "click": "1", "site_id": " s9 ", "app_id": "a1"},
+    {"id": "m3", "hour": "14102101", "click": "0", "site_id": null, "app_id": "a1"},
+    {"id": "a2", "hour": "14102101", "click": "0", "site_id": "85f751fd", "app_id": "appx"},
+    {"id": "w2", "hour": "14102101", "click": "0", "site_id": "appx", "app_id": "a1"},
+    {"id": "t2", "hour": "14102101", "click": "0", "site_id": "s9", "app_id": "a1"}
+  ],
+  "expected": {
+    "m1": [
+      0,
+      0
+    ],
+    "m2": [
+      0,
+      0
+    ],
+    "a1": [
+      0,
+      0
+    ],
+    "w1": [
+      0,
+      0
+    ],
+    "t1": [
+      0,
+      0
+    ],
+    "m3": [
+      2,
+      1
+    ],
+    "a2": [
+      1,
+      1
+    ],
+    "w2": [
+      1,
+      0
+    ],
+    "t2": [
+      1,
+      1
+    ]
+  },
+  "rejects": {
+    "missing_id": 0,
+    "bad_hour": 0,
+    "bad_click": 0
+  }
+}

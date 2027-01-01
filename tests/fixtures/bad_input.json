@@ -1,0 +1,46 @@
+{
+  "description": "Rejected rows are counted. A bad click still gets features but adds nothing to later windows.",
+  "config": {
+    "alpha": 10,
+    "p0": 0.2
+  },
+  "rows": [
+    {"id": "ok", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": null, "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "h1", "hour": "14102124", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "h2", "hour": "abc", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "h3", "hour": null, "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "c1", "hour": "14102100", "click": "2", "site_id": "s1", "app_id": "a1"},
+    {"id": "c2", "hour": "14102100", "click": "", "site_id": "s1", "app_id": "a1"},
+    {"id": "c3", "hour": "14102100", "click": null, "site_id": "s1", "app_id": "a1"},
+    {"id": "next", "hour": "14102101", "click": "0", "site_id": "s1", "app_id": "a1"}
+  ],
+  "expected": {
+    "ok": [
+      0,
+      0
+    ],
+    "c1": [
+      0,
+      0
+    ],
+    "c2": [
+      0,
+      0
+    ],
+    "c3": [
+      0,
+      0
+    ],
+    "next": [
+      1,
+      1
+    ]
+  },
+  "rejects": {
+    "missing_id": 2,
+    "bad_hour": 3,
+    "bad_click": 3
+  }
+}

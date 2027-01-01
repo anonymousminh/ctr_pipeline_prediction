@@ -10,8 +10,9 @@ This is a ML project that used the Kaggle Avazu CTR dataset.
 - Feature and replay spec: completed-hour windows, Kafka message shapes, `publisher_key` ([`docs/time_policy.md`](docs/time_policy.md))
 - Preparation script: [`scripts/profile_and_prepare.py`](scripts/profile_and_prepare.py)
 - Reference streaming feature engine and tests: [`ctr_pipeline/`](ctr_pipeline/) (`pytest -q`)
+- Spark feature job matching the reference on all 40.4M rows, and an early model check ([`docs/m3_report.md`](docs/m3_report.md))
 
-Planned next: Spark on the dev slice, Kafka replay, Flink, PyTorch comparison ([`docs/milestones.md`](docs/milestones.md)).
+Planned next: Kafka replay, Flink, and the PyTorch comparison.
 
 ## Architecture (target)
 
@@ -29,14 +30,14 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
 
 ## Setup
 
-**Requirements:** Python 3.11, [uv](https://github.com/astral-sh/uv), ~2 GB disk for `train.gz` plus space for processed Parquet locally.
+**Requirements:** Python 3.11, Java 17 or 21 for Spark (`brew install openjdk@21` on macOS), [uv](https://github.com/astral-sh/uv), ~2 GB disk for `train.gz` plus space for processed Parquet locally.
 
 1. Clone the repo and create the environment:
 
    ```bash
    uv venv --python 3.11 .venv
    source .venv/bin/activate
-   uv pip install -e ".[dev]"
+   uv pip install -e ".[dev,spark,model]"
    ```
 
 2. **Kaggle credentials** (not in the repo): put an API token in `~/.kaggle/access_token` or legacy `~/.kaggle/kaggle.json`. Accept the competition rules on Kaggle.
@@ -60,6 +61,14 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
    ```bash
    source .venv/bin/activate
    pytest -q
+   ```
+
+6. Build Spark features, check parity, and run the model check:
+
+   ```bash
+   python scripts/build_spark_features.py full
+   python scripts/check_parity.py full
+   python scripts/quick_model_check.py
    ```
 
 ## Key design choices

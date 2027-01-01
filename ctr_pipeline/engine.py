@@ -46,10 +46,7 @@ class EngineMetrics:
 @dataclass(slots=True)
 class _KeyState:
     buckets: dict[int, tuple[int, int]] = field(default_factory=dict)
-    latest_hour: int = -(10**9)
     max_impression_hour: int = -(10**9)
-    seen_impression_ids: set[str] = field(default_factory=set)
-    seen_outcome_ids: set[str] = field(default_factory=set)
 
 
 class PublisherFeatureEngine:
@@ -59,6 +56,21 @@ class PublisherFeatureEngine:
         self.config = config or FeatureConfig()
         self.metrics = EngineMetrics()
         self._keys: dict[str, _KeyState] = {}
+        # IDs are deduplicated across all publishers, per message type, and only
+        # remembered for the latest hour seen and the one before it.
+        self._seen: dict[int, set[tuple[MessageKind, str]]] = {}
+        self._max_hour = -(10**9)
+
+    def _is_duplicate(self, kind: MessageKind, event_id: str, hour: int) -> bool:
+        if hour > self._max_hour:
+            self._max_hour = hour
+            for old in [h for h in self._seen if h < hour - 1]:
+                del self._seen[old]
+        item = (kind, event_id)
+        if any(item in ids for ids in self._seen.values()):
+            return True
+        self._seen.setdefault(hour, set()).add(item)
+        return False
 
     def _state(self, publisher_key: str) -> _KeyState:
         return self._keys.setdefault(publisher_key, _KeyState())
@@ -81,7 +93,6 @@ class PublisherFeatureEngine:
         drop = [h for h in st.buckets if h < cutoff]
         for h in drop:
             del st.buckets[h]
-        st.latest_hour = max(st.latest_hour, hour)
 
     def on_impression(self, event: ImpressionEvent) -> FeatureOutput | None:
         if not event.id:
@@ -91,11 +102,10 @@ class PublisherFeatureEngine:
             self.metrics.rejected += 1
             return None
 
-        st = self._state(event.publisher_key)
-        if event.id in st.seen_impression_ids:
+        if self._is_duplicate("IMPRESSION", event.id, event.hour_idx):
             self.metrics.duplicate += 1
             return None
-        st.seen_impression_ids.add(event.id)
+        st = self._state(event.publisher_key)
 
         self.metrics.impressions_read += 1
         st.max_impression_hour = max(st.max_impression_hour, event.hour_idx)
@@ -121,11 +131,10 @@ class PublisherFeatureEngine:
             self.metrics.rejected += 1
             return
 
-        st = self._state(event.publisher_key)
-        if event.id in st.seen_outcome_ids:
+        if self._is_duplicate("OUTCOME", event.id, event.hour_idx):
             self.metrics.duplicate += 1
             return
-        st.seen_outcome_ids.add(event.id)
+        st = self._state(event.publisher_key)
 
         if st.max_impression_hour > event.hour_idx:
             self.metrics.late_outcome += 1

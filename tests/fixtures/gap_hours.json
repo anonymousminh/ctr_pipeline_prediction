@@ -1,0 +1,46 @@
+{
+  "description": "Missing clock hours count as zero; the window does not stretch.",
+  "config": {
+    "alpha": 10,
+    "p0": 0.2
+  },
+  "rows": [
+    {"id": "a0", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "a1", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b0", "hour": "14102102", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b1", "hour": "14102102", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b2", "hour": "14102102", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "c0", "hour": "14102103", "click": "0", "site_id": "s1", "app_id": "a1"}
+  ],
+  "expected": {
+    "a0": [
+      0,
+      0
+    ],
+    "a1": [
+      0,
+      0
+    ],
+    "b0": [
+      2,
+      1
+    ],
+    "b1": [
+      2,
+      1
+    ],
+    "b2": [
+      2,
+      1
+    ],
+    "c0": [
+      5,
+      1
+    ]
+  },
+  "rejects": {
+    "missing_id": 0,
+    "bad_hour": 0,
+    "bad_click": 0
+  }
+}

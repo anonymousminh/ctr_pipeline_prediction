@@ -1,0 +1,44 @@
+{
+  "description": "Same id within an hour, across publishers, and in the next hour. The first row wins.",
+  "config": {
+    "alpha": 10,
+    "p0": 0.2
+  },
+  "rows": [
+    {"id": "x", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "x", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "y", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "y", "hour": "14102100", "click": "1", "site_id": "s2", "app_id": "a1"},
+    {"id": "z", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "z", "hour": "14102101", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "p1", "hour": "14102102", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "p2", "hour": "14102102", "click": "0", "site_id": "s2", "app_id": "a1"}
+  ],
+  "expected": {
+    "x": [
+      0,
+      0
+    ],
+    "y": [
+      0,
+      0
+    ],
+    "z": [
+      0,
+      0
+    ],
+    "p1": [
+      3,
+      2
+    ],
+    "p2": [
+      0,
+      0
+    ]
+  },
+  "rejects": {
+    "missing_id": 0,
+    "bad_hour": 0,
+    "bad_click": 0
+  }
+}

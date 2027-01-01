@@ -6,9 +6,8 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class FeatureConfig:
     alpha: float = 100.0
-    p0: float = (
-        0.174198  # warmup-day CTR from data profile; override in production runs
-    )
+    # Exact click rate of the warm-up day (2014-10-21): clicks / impressions.
+    p0: float = 718218 / 4122995
     feature_version: str = "v1"
     window_hours: int = 24
 
