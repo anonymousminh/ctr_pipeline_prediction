@@ -112,6 +112,10 @@ would in serving. They are never used to fit model weights or choose `p0`.
 | Duplicate `id` with the same type | Keep the first, drop and count the rest |
 | `OUTCOME` for hour `H` after the key has seen an impression later than `H` | Reject and count as late |
 
+- A row with a bad `click` still counts as an impression and gets features. It
+  sends no outcome, so it does not count toward later windows.
+- "First" means the earliest hour, then input order. Impressions and outcomes are
+  deduplicated separately, across all publishers.
 - Flink only needs to remember IDs for the current and previous hour, because the
   replay is hour-ordered. Spark deduplicates on `id`. The Avazu profile must
   confirm that `id` is unique, so this matters only for fixtures.

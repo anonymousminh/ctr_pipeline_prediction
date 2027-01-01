@@ -1,0 +1,81 @@
+{
+  "description": "Worked example from docs/time_policy.md (relative hours 0, 1, 24, 25, 26).",
+  "config": {
+    "alpha": 10,
+    "p0": 0.2
+  },
+  "rows": [
+    {"id": "a0", "hour": "14102100", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "a1", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "a2", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "a3", "hour": "14102100", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b0", "hour": "14102101", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "b1", "hour": "14102101", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "b2", "hour": "14102101", "click": "1", "site_id": "s1", "app_id": "a1"},
+    {"id": "b3", "hour": "14102101", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b4", "hour": "14102101", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "b5", "hour": "14102101", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "c0", "hour": "14102200", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "d0", "hour": "14102201", "click": "0", "site_id": "s1", "app_id": "a1"},
+    {"id": "e0", "hour": "14102202", "click": "0", "site_id": "s1", "app_id": "a1"}
+  ],
+  "expected": {
+    "a0": [
+      0,
+      0
+    ],
+    "a1": [
+      0,
+      0
+    ],
+    "a2": [
+      0,
+      0
+    ],
+    "a3": [
+      0,
+      0
+    ],
+    "b0": [
+      4,
+      1
+    ],
+    "b1": [
+      4,
+      1
+    ],
+    "b2": [
+      4,
+      1
+    ],
+    "b3": [
+      4,
+      1
+    ],
+    "b4": [
+      4,
+      1
+    ],
+    "b5": [
+      4,
+      1
+    ],
+    "c0": [
+      10,
+      4
+    ],
+    "d0": [
+      7,
+      3
+    ],
+    "e0": [
+      2,
+      0
+    ]
+  },
+  "rejects": {
+    "missing_id": 0,
+    "bad_hour": 0,
+    "bad_click": 0
+  }
+}

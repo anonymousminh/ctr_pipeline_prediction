@@ -1,0 +1,30 @@
+{
+  "dataset": "full",
+  "tolerance": 1e-09,
+  "input_rows": 40428967,
+  "spark_rows": 40428967,
+  "spark_distinct_ids": 40428967,
+  "ids_missing_from_spark": 0,
+  "ids_only_in_spark": 0,
+  "reference_key_hours": 504924,
+  "spark_key_hours": 504924,
+  "ids_compared_one_by_one": 0,
+  "max_ctr_difference": 0.0,
+  "mismatches": {
+    "key_hours": 0,
+    "rows_per_key_hour": 0,
+    "count": 0,
+    "ctr": 0,
+    "by_id": 0
+  },
+  "reference_rejects": {
+    "missing_id": 0,
+    "bad_hour": 0,
+    "bad_click": 0
+  },
+  "reference_duplicates": 0,
+  "reference_late_outcomes": 0,
+  "reference_features": 40428967,
+  "passed": true,
+  "seconds": 509
+}

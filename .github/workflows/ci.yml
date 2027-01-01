@@ -13,10 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - name: Install
         run: |
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,spark,model]"
       - name: Ruff
-        run: ruff check ctr_pipeline tests
+        run: ruff check ctr_pipeline tests scripts
+      - name: Format
+        run: ruff format --check ctr_pipeline tests scripts
       - name: Pytest
         run: pytest -q

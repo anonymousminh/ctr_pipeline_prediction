@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
+
+_EIGHT_DIGITS = re.compile(r"[0-9]{8}")
 
 
 class HourParseError(ValueError):
@@ -8,8 +11,12 @@ class HourParseError(ValueError):
 
 
 def parse_hour(yymmddhh: str) -> str:
-    if not yymmddhh or len(yymmddhh) != 8 or not yymmddhh.isdigit():
+    if not yymmddhh or not _EIGHT_DIGITS.fullmatch(yymmddhh):
         raise HourParseError(f"invalid hour {yymmddhh!r}")
+    try:
+        datetime.strptime(yymmddhh, "%y%m%d%H")
+    except ValueError as exc:
+        raise HourParseError(f"invalid hour {yymmddhh!r}") from exc
     return yymmddhh
 
 

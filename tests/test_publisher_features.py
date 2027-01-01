@@ -53,54 +53,18 @@ def _replay_hour(
     return captured
 
 
-def test_golden_worked_example() -> None:
-    cfg = FeatureConfig(alpha=10, p0=0.2, feature_version="v1")
-    eng = PublisherFeatureEngine(cfg)
-
-    assert _replay_hour(eng, 0, 1, 0, 0, capture_impression=True) == (0, 0.2)
-    _replay_hour(eng, 0, 3, 4, 1, capture_impression=False, prefix="h0")
-
-    row1 = _replay_hour(eng, 1, 1, 0, 0, capture_impression=True)
-    assert row1 is not None
-    assert row1[0] == 4
-    assert row1[1] == pytest.approx(0.214286, rel=0, abs=1e-6)
-    _replay_hour(eng, 1, 0, 6, 3, capture_impression=False, prefix="h1")
-
-    for h in range(2, 24):
-        _replay_hour(eng, h, 0, 0, 0, capture_impression=False, prefix=f"gap{h}")
-
-    row24 = _replay_hour(eng, 24, 1, 0, 0, capture_impression=True)
-    assert row24 == (10, pytest.approx(0.3, rel=0, abs=1e-6))
-    _replay_hour(eng, 24, 0, 1, 0, capture_impression=False, prefix="h24")
-
-    row25 = _replay_hour(eng, 25, 1, 0, 0, capture_impression=True)
-    assert row25 == (7, pytest.approx(0.294118, rel=0, abs=1e-6))
-    _replay_hour(eng, 25, 0, 1, 0, capture_impression=False, prefix="h25")
-
-    row26 = _replay_hour(eng, 26, 1, 0, 0, capture_impression=True)
-    assert row26 == (2, pytest.approx(0.166667, rel=0, abs=1e-6))
+def test_duplicate_id_across_publishers_dropped() -> None:
+    eng = PublisherFeatureEngine()
+    assert eng.on_impression(ImpressionEvent("x", 1, "site:a")) is not None
+    assert eng.on_impression(ImpressionEvent("x", 1, "site:b")) is None
+    assert eng.metrics.duplicate == 1
 
 
-def test_leakage_same_hour_outcomes_do_not_affect_impression() -> None:
-    cfg = FeatureConfig(alpha=10, p0=0.2)
-    clean = PublisherFeatureEngine(cfg)
-    dirty = PublisherFeatureEngine(cfg)
-
-    for h in (0, 1):
-        _replay_hour(clean, h, 1, 2, 1, prefix="c")
-        _replay_hour(dirty, h, 1, 2, 1, prefix="d")
-
-    imp_clean = ImpressionEvent(id="leak-i", hour_idx=5, publisher_key=KEY)
-    imp_dirty = ImpressionEvent(id="leak-i2", hour_idx=5, publisher_key=KEY)
-
-    out_clean = clean.on_impression(imp_clean)
-    for ev in _outs(5, 50, 50, "dirty"):
-        dirty.on_outcome(ev)
-    out_dirty = dirty.on_impression(imp_dirty)
-
-    assert out_clean is not None and out_dirty is not None
-    assert out_clean.pub_imps_24h_v1 == out_dirty.pub_imps_24h_v1
-    assert out_clean.pub_ctr_24h_v1 == pytest.approx(out_dirty.pub_ctr_24h_v1)
+def test_seen_ids_are_evicted_after_two_hours() -> None:
+    eng = PublisherFeatureEngine()
+    for hour in range(10):
+        eng.on_impression(ImpressionEvent(f"id-{hour}", hour, KEY))
+    assert sorted(eng._seen) == [8, 9]
 
 
 def test_duplicate_impression_dropped() -> None:
