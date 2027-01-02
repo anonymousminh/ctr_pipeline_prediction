@@ -22,7 +22,9 @@ from ctr_pipeline.replay import RejectCounts, hour_messages
 from ctr_pipeline.sources import iter_rows
 
 FIXTURES = Path(__file__).parent / "fixtures"
-DEV_SLICE = Path(__file__).resolve().parents[1] / "data" / "processed" / "dev_slice.parquet"
+DEV_SLICE = (
+    Path(__file__).resolve().parents[1] / "data" / "processed" / "dev_slice.parquet"
+)
 
 
 def _run_fixture(
