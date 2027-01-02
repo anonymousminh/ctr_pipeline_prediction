@@ -17,12 +17,19 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Start Kafka
+        run: docker compose up -d --wait
       - name: Install
+        env:
+          REQUIRE_KAFKA: "1"
         run: |
-          python -m pip install -e ".[dev,spark,model]"
+          python -m pip install -e ".[dev,spark,model,kafka]"
       - name: Ruff
         run: ruff check ctr_pipeline tests scripts
       - name: Format
         run: ruff format --check ctr_pipeline tests scripts
       - name: Pytest
+        env:
+          REQUIRE_KAFKA: "1"
+          KAFKA_BOOTSTRAP: localhost:9092
         run: pytest -q

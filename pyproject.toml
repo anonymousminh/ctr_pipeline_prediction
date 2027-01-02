@@ -16,6 +16,7 @@ dependencies = [
 dev = ["pytest>=8.0.0", "ruff>=0.8.0"]
 spark = ["pyspark==4.3.0"]
 model = ["scikit-learn>=1.5"]
+kafka = ["confluent-kafka>=2.16,<3"]
 
 [tool.setuptools.packages.find]
 where = ["."]

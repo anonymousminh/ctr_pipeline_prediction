@@ -23,7 +23,7 @@ the ordering between impressions and outcomes that this design relies on.
 
 | Type | Fields |
 |---|---|
-| `IMPRESSION` | `id`, `hour_idx`, `publisher_key`, context fields |
+| `IMPRESSION` | `id`, `hour_idx`, `publisher_key`, `banner_pos`, `site_category`, `app_category`, `device_type`, `device_conn_type` |
 | `OUTCOME` | `id`, `hour_idx`, `publisher_key`, `click` |
 
 - `id` is a string everywhere. Avazu IDs are too large to trust to a float or a
@@ -50,6 +50,9 @@ for H in ascending hours:
 
 Hours with no rows publish nothing. A replay always starts from the beginning
 with empty Flink state and a new output topic or run ID.
+
+Parquet rows are read in `hour, id` order. Within an hour, impressions are
+published first (in that order), then outcomes.
 
 ## State and transitions
 
