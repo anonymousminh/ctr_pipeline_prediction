@@ -22,6 +22,7 @@ from ctr_pipeline.replay import RejectCounts, hour_messages
 from ctr_pipeline.sources import iter_rows
 
 FIXTURES = Path(__file__).parent / "fixtures"
+DEV_SLICE = Path(__file__).resolve().parents[1] / "data" / "processed" / "dev_slice.parquet"
 
 
 def _run_fixture(
@@ -89,6 +90,11 @@ def test_fixture_through_kafka_matches_reference(
 
 
 def test_dev_replay_is_repeatable(kafka_broker) -> None:
+    if not DEV_SLICE.is_file():
+        pytest.skip(
+            "data/processed/dev_slice.parquet missing (gitignored); "
+            "see docs/m4_replay.json for local gate results"
+        )
     del kafka_broker
     from scripts.replay_to_kafka import publish_dataset
 

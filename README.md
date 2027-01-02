@@ -62,7 +62,17 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
 
    ```bash
    source .venv/bin/activate
+   docker compose up -d --wait   # Kafka tests need a broker, or set REQUIRE_KAFKA=1 in CI
+   export REQUIRE_KAFKA=1          # optional locally; required in GitHub Actions
    pytest -q
+   ```
+
+   **CI vs local:** GitHub Actions runs Kafka integration tests on the small JSON fixtures only. `test_dev_replay_is_repeatable` is skipped when the dev slice is absent. The M4 **dev replay gate** (252k messages, two identical SHA-256 digests) needs `data/processed/dev_slice.parquet`, which is not in the repo because processed data is gitignored. That gate passed locally; see [`docs/m4_replay.json`](docs/m4_replay.json). Run the same check after step 4:
+
+   ```bash
+   python scripts/replay_to_kafka.py dev --run-id m4-gate-a
+   python scripts/replay_to_kafka.py dev --run-id m4-gate-b
+   python scripts/verify_replay.py m4-gate-a m4-gate-b
    ```
 
 6. Start Kafka and replay the dev slice:
@@ -95,6 +105,7 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
 - Subsampled CTR in Avazu; reported rates are not real-world ad CTR.
 - Simulated outcome release (all impressions for an hour, then outcomes).
 - Metric lifts on this split are evidence for the experiment only, not business proof.
+- Raw and processed data (`data/`) are not committed; full-dataset parity, Spark jobs, and the Kafka dev replay gate are validated locally, not on every CI run.
 
 ## License / data
 
