@@ -1,0 +1,37 @@
+{
+  "milestone": "M4",
+  "gate": "dev slice replayed twice with different run IDs",
+  "runs": [
+    {
+      "run_id": "m4-gate-a",
+      "topic": "ctr.events.m4-gate-a",
+      "messages": 252112,
+      "impressions": 126056,
+      "outcomes": 126056,
+      "rejects": {
+        "missing_id": 0,
+        "bad_hour": 0,
+        "bad_click": 0
+      },
+      "sequence_sha256": "80ebb488401f7b3214056e9289b730d4ee9d8cb321666419ea9304f7fa31da47",
+      "seconds": 1.053
+    },
+    {
+      "run_id": "m4-gate-b",
+      "topic": "ctr.events.m4-gate-b",
+      "messages": 252112,
+      "impressions": 126056,
+      "outcomes": 126056,
+      "rejects": {
+        "missing_id": 0,
+        "bad_hour": 0,
+        "bad_click": 0
+      },
+      "sequence_sha256": "80ebb488401f7b3214056e9289b730d4ee9d8cb321666419ea9304f7fa31da47",
+      "seconds": 1.052
+    }
+  ],
+  "repeatable": true,
+  "publish_rate_msgs_per_sec": 239400,
+  "notes": "Single-partition topics; parquet read order hour, id; ~1.05 s for 252k messages on dev hardware."
+}

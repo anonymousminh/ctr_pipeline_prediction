@@ -11,49 +11,17 @@ import argparse
 import json
 import sys
 import time
-from collections.abc import Iterator
 from dataclasses import asdict
 from pathlib import Path
 
 import duckdb
 
 from ctr_pipeline.engine import PublisherFeatureEngine
-from ctr_pipeline.replay import ParsedRow, RejectCounts, hour_messages, parse_row
+from ctr_pipeline.replay import RejectCounts, hour_messages
+from ctr_pipeline.sources import input_files, iter_hour_batches
 
 ROOT = Path(__file__).resolve().parents[1]
-PROCESSED = ROOT / "data/processed"
 TOLERANCE = 1e-9
-COLUMNS = ("id", "click", "hour", "site_id", "app_id")
-
-
-def input_files(dataset: str) -> list[str]:
-    """Input files in chronological order (one per day for the full data set)."""
-    if dataset == "dev":
-        return [str(PROCESSED / "dev_slice.parquet")]
-    return [str(p) for p in sorted((PROCESSED / "parquet").glob("day=*/*.parquet"))]
-
-
-def input_hours(con, dataset: str, rejects: RejectCounts) -> Iterator[list[ParsedRow]]:
-    by_day: dict[str, list[str]] = {}
-    for path in input_files(dataset):
-        by_day.setdefault(str(Path(path).parent), []).append(path)
-    for paths in by_day.values():
-        cursor = con.cursor()
-        cursor.execute(
-            f"SELECT {', '.join(COLUMNS)} FROM read_parquet({paths}) ORDER BY hour"
-        )
-        current: list[ParsedRow] = []
-        while batch := cursor.fetchmany(50_000):
-            for values in batch:
-                parsed = parse_row(dict(zip(COLUMNS, values, strict=True)), rejects)
-                if parsed is None:
-                    continue
-                if current and parsed[0].hour_idx != current[0][0].hour_idx:
-                    yield current
-                    current = []
-                current.append(parsed)
-        if current:
-            yield current
 
 
 def main() -> None:
@@ -109,9 +77,9 @@ def main() -> None:
     key_hours = compared_ids = 0
     max_ctr_diff = 0.0
 
-    for parsed in input_hours(con, dataset, rejects):
-        hour = parsed[0][0].hour_idx
-        keys = {impression.id: impression.publisher_key for impression, _ in parsed}
+    for parsed in iter_hour_batches(dataset, rejects):
+        hour = parsed[0].impression.hour_idx
+        keys = {row.impression.id: row.impression.publisher_key for row in parsed}
         reference: dict[str, list] = {}
         for output in engine.process(hour_messages(parsed)):
             key = keys[output.id]

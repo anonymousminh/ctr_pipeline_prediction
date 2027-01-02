@@ -12,7 +12,9 @@ This is a ML project that used the Kaggle Avazu CTR dataset.
 - Reference streaming feature engine and tests: [`ctr_pipeline/`](ctr_pipeline/) (`pytest -q`)
 - Spark feature job matching the reference on all 40.4M rows, and an early model check ([`docs/m3_report.md`](docs/m3_report.md))
 
-Planned next: Kafka replay, Flink, and the PyTorch comparison.
+- Kafka replay to a single-partition topic ([`scripts/replay_to_kafka.py`](scripts/replay_to_kafka.py), [`docker-compose.yml`](docker-compose.yml))
+
+Planned next: Flink and the PyTorch comparison.
 
 ## Architecture (target)
 
@@ -30,14 +32,14 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
 
 ## Setup
 
-**Requirements:** Python 3.11, Java 17 or 21 for Spark (`brew install openjdk@21` on macOS), [uv](https://github.com/astral-sh/uv), ~2 GB disk for `train.gz` plus space for processed Parquet locally.
+**Requirements:** Python 3.11, Java 17 or 21 for Spark (`brew install openjdk@21` on macOS), Docker for Kafka, [uv](https://github.com/astral-sh/uv), ~2 GB disk for `train.gz` plus space for processed Parquet locally.
 
 1. Clone the repo and create the environment:
 
    ```bash
    uv venv --python 3.11 .venv
    source .venv/bin/activate
-   uv pip install -e ".[dev,spark,model]"
+   uv pip install -e ".[dev,spark,model,kafka]"
    ```
 
 2. **Kaggle credentials** (not in the repo): put an API token in `~/.kaggle/access_token` or legacy `~/.kaggle/kaggle.json`. Accept the competition rules on Kaggle.
@@ -63,7 +65,16 @@ Avazu `hour` is **hour-level only**; features for hour `H` use outcomes from hou
    pytest -q
    ```
 
-6. Build Spark features, check parity, and run the model check:
+6. Start Kafka and replay the dev slice:
+
+   ```bash
+   docker compose up -d --wait
+   export REQUIRE_KAFKA=1
+   python scripts/replay_to_kafka.py dev --run-id dev-1
+   python scripts/verify_replay.py dev-1
+   ```
+
+7. Build Spark features, check parity, and run the model check:
 
    ```bash
    python scripts/build_spark_features.py full
